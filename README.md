@@ -25,7 +25,8 @@ Edite `config.js` e cole a URL e a chave. Essa chave é pública por natureza; q
 3. O site fica em `agenda-ssa.vercel.app` (ou parecido). A cada alteração no GitHub, a Vercel publica de novo sozinha.
 
 ## Arquivos
-- `index.html`, `app.js`: o site.
+- `index.html`, `ui.js`: o site (visual e telas).
+- `api-supabase.js`: leitura e gravação no Supabase.
 - `config.js`: endereço e chave pública do Supabase.
 - `supabase/schema.sql`: tabelas e regras de acesso.
 - `supabase/seed_verao.sql`: agenda inicial.
