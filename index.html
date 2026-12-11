@@ -5,292 +5,166 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agenda SSA</title>
 <meta name="description" content="Agenda de festas, shows e eventos em Salvador, Bahia. Veja o que rola na cidade e sugira eventos.">
+<meta name="theme-color" content="#1fb8c6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a5f6b" media="(prefers-color-scheme: dark)">
+<!-- Prévia no WhatsApp e redes sociais. Com o endereço final do site, troque "og.png" pelo endereço completo da imagem. -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Agenda SSA">
+<meta property="og:title" content="O que rola em Salvador">
+<meta property="og:description" content="Festas, shows e eventos da cidade, dia a dia, num lugar só.">
+<meta property="og:image" content="og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Desenho de Salvador com o Elevador Lacerda, o casario e o Farol da Barra, e fitas coloridas com os dias da semana">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;
---sun:#ff5a1f;--sun2:#ff7a3d;--plum:#1f0a22;--blue:#2350ff;
---bg:light-dark(#fff8f3,#150816);--card:light-dark(#ffffff,#22102a);--ink:light-dark(#1f0a22,#fbeee6);
---mute:light-dark(#6d5a6f,#bfa9c2);--line:light-dark(#f1dfd3,#3a2142);--soft:light-dark(#ffeadd,#2c1532);
---blueink:light-dark(#2350ff,#8ea6ff);--hd:"Unbounded",system-ui,sans-serif}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:150px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
-a{color:inherit}
-button,input,select,textarea{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-[hidden]{display:none!important}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-
-/* topo */
-header.top{background:var(--sun);color:var(--plum)}
-.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:10px;font:800 20px/1 var(--hd);text-decoration:none;letter-spacing:-.02em}
-.logo i{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--plum);color:var(--sun);font-style:normal;font-size:11px;letter-spacing:0}
-nav.links{display:flex;gap:4px;flex-wrap:wrap}
-nav.links a{text-decoration:none;font-weight:700;padding:10px 16px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center;gap:6px}
-nav.links a:hover{background:rgba(31,10,34,.1)}
-nav.links a[aria-current=page]{background:var(--plum);color:#fff}
-nav.links .cta{background:#fff;color:var(--plum)}
-.badge{background:var(--blue);color:#fff;border-radius:999px;font-size:12px;padding:1px 8px}
-
-.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:24px;align-items:end;padding:22px 0 0}
-.hero .txt{padding-bottom:42px}
-.kicker{display:inline-flex;gap:8px;align-items:center;background:var(--plum);color:#fff;border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px}
-.kicker b{color:var(--sun2)}
-h1{font:800 clamp(36px,6.2vw,72px)/1.02 var(--hd);letter-spacing:-.035em;margin:18px 0 14px}
-.hero p.sub{font-size:18px;max-width:46ch;margin:0 0 24px;font-weight:500}
-.search{display:flex;align-items:center;background:#fff;border-radius:18px;padding:6px 6px 6px 16px;box-shadow:0 10px 0 var(--plum);max-width:560px;color:#1f0a22}
-.search svg{flex:none}
-.search input{border:0;outline:0;background:transparent;flex:1;font-size:17px;padding:12px 10px;min-height:48px;color:#1f0a22}
-.search button{border:0;background:var(--plum);color:#fff;border-radius:13px;padding:0 18px;min-height:46px;font-weight:700;cursor:pointer}
-.art{align-self:stretch;display:flex;align-items:flex-end}
-.art svg{width:100%;height:auto;display:block}
-@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.hero .txt{padding-bottom:6px}.art{max-height:230px;overflow:hidden}}
-
-/* barra de filtros */
-.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1.5px solid var(--line)}
-.bar .wrap{display:flex;flex-direction:column;gap:10px;padding-top:12px;padding-bottom:12px}
-.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:thin}
-.day{flex:none;scroll-snap-align:start;border:1.5px solid var(--line);background:var(--card);border-radius:16px;min-width:64px;min-height:68px;padding:8px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
-.day small{font-size:12px;font-weight:600;color:var(--mute);text-transform:lowercase}
-.day b{font:700 20px/1.1 var(--hd)}
-.day em{font-style:normal;font-size:11px;color:var(--mute)}
-.day.wide{min-width:auto;padding:8px 16px}
-.day.wide b{font-size:15px}
-.day[aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:#fff}
-.day[aria-pressed=true] small,.day[aria-pressed=true] em{color:#ffc7a8}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.sel{appearance:none;border:1.5px solid var(--line);background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ff5a1f' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;border-radius:999px;padding:10px 38px 10px 16px;min-height:44px;font-size:16px;font-weight:600;cursor:pointer}
-.tog{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:10px 16px;min-height:44px;font-weight:600;cursor:pointer}
-.tog[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
-.clear{border:0;background:none;color:var(--blueink);font-weight:700;cursor:pointer;min-height:44px;padding:0 8px}
-
-/* lista */
-main{padding:10px 0 70px}
-.count{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin:22px 0 4px;color:var(--mute);font-weight:600}
-.group{margin-top:30px}
-.gh{display:flex;align-items:baseline;gap:12px;margin:0 0 14px}
-.gh h2{font:700 clamp(22px,3vw,30px)/1.1 var(--hd);letter-spacing:-.02em;margin:0}
-.gh span{color:var(--mute);font-weight:600}
-.gh .today{background:var(--sun);color:var(--plum);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
-.ev{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-content:start}
-@media(prefers-reduced-motion:no-preference){.ev{transition:transform .18s,box-shadow .18s}.ev:hover{transform:translateY(-3px);box-shadow:0 8px 0 var(--line)}}
-.dt{grid-row:span 4;width:58px;border-radius:16px;background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 0;align-self:start;line-height:1.05}
-.dt small{font-size:12px;font-weight:700;color:var(--sun);text-transform:uppercase}
-.dt b{font:700 22px/1.1 var(--hd)}
-.dt em{font-style:normal;font-size:11px;color:var(--mute);font-weight:600}
-.tags{display:flex;gap:6px;flex-wrap:wrap}
-.tag{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--soft)}
-.tag.free{background:var(--blue);color:#fff}
-.tag.out{background:var(--plum);color:#fff}
-.ev h3{font:700 18px/1.25 "Instrument Sans",sans-serif;margin:6px 0 2px;letter-spacing:-.01em}
-.mt{display:flex;flex-direction:column;gap:3px;color:var(--mute);font-size:15px}
-.mt div{display:flex;gap:7px;align-items:flex-start}
-.mt svg{flex:none;margin-top:3px;color:var(--sun)}
-.mt .tbc{color:var(--sun);font-weight:600}
-.ev p{grid-column:2;margin:6px 0 0;font-size:15px}
-.ev .act{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.more{grid-column:2;font-weight:700;color:var(--blueink);margin-top:8px;text-decoration:none}
-.more:hover{text-decoration:underline}
-.empty{text-align:center;padding:50px 20px;border:2px dashed var(--line);border-radius:24px;margin-top:26px;color:var(--mute)}
-.empty b{display:block;font:700 22px var(--hd);color:var(--ink);margin-bottom:6px}
-.skel{height:150px;border-radius:22px;background:linear-gradient(90deg,var(--soft),var(--card),var(--soft));background-size:200% 100%}
-@media(prefers-reduced-motion:no-preference){.skel{animation:sh 1.2s infinite linear}@keyframes sh{to{background-position:-200% 0}}}
-
-/* botões e formulários */
-.btn{border:0;border-radius:14px;padding:12px 20px;min-height:46px;font-weight:700;cursor:pointer;background:var(--plum);color:#fff;font-size:16px;display:inline-flex;align-items:center;gap:8px;justify-content:center;text-decoration:none}
-.btn.sun{background:var(--sun);color:var(--plum)}
-.btn.ghost{background:var(--soft);color:var(--ink)}
-.btn.no{background:transparent;color:#d0213b;border:1.5px solid currentColor}
-.btn:disabled{opacity:.55;cursor:wait}
-.page{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;margin-top:30px;align-items:start}
-@media(max-width:860px){.page{grid-template-columns:minmax(0,1fr)}}
-.panel{background:var(--card);border:1.5px solid var(--line);border-radius:26px;padding:24px}
-form.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-form.f .full{grid-column:1/-1}
-@media(max-width:600px){form.f{grid-template-columns:minmax(0,1fr)}}
-label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px}
-label small{font-weight:500;color:var(--mute)}
-.inp{border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:12px 14px;min-height:48px;font-size:16px;font-weight:500;width:100%}
-.inp:focus{border-color:var(--sun);outline:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--sun) 25%,transparent)}
-textarea.inp{resize:vertical}
-.chk{align-self:end;flex-direction:row;align-items:center;gap:12px;background:var(--soft);border-radius:14px;padding:12px 14px;min-height:48px;cursor:pointer}
-.chk input{width:22px;height:22px;accent-color:var(--blue)}
-.how{background:var(--sun);color:var(--plum);border-radius:26px;padding:26px}
-.how h2{font:800 26px/1.1 var(--hd);margin:0 0 16px;letter-spacing:-.02em}
-.how ol{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:s}
-.how li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start;font-weight:500}
-.how li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--plum);color:#fff;font:700 18px var(--hd)}
-.how li b{display:block}
-.note{padding:14px 18px;border-radius:16px;margin-top:16px;font-weight:600}
-.note.ok{background:#14804a;color:#fff}
-.note.err{background:#d0213b;color:#fff}
-.pt{font:800 clamp(30px,5vw,52px)/1.05 var(--hd);letter-spacing:-.03em;margin:26px 0 6px}
-.pt + p{margin:0;color:var(--mute);font-size:17px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 6px}
-.tabs .tog{display:inline-flex;gap:8px;align-items:center}
-.tabs .tog[aria-pressed=true]{background:var(--plum);border-color:var(--plum)}
-.tabs .sp{flex:1}
-.pend{border-color:var(--sun);border-width:2px}
-.small{font-size:13px;color:var(--mute)}
-dialog{border:0;border-radius:26px;padding:26px;max-width:860px;width:calc(100% - 24px);background:var(--card);color:var(--ink)}
-dialog::backdrop{background:rgba(20,6,22,.6)}
-dialog h2{font:800 26px/1.1 var(--hd);margin:0 0 18px;letter-spacing:-.02em}
-
-/* rodapé */
-footer{background:var(--plum);color:#f3e3ea;padding:38px 0 30px}
-footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:end}
-footer .logo{color:#fff}
-footer .logo i{background:var(--sun);color:var(--plum)}
-footer p{margin:12px 0 0;max-width:52ch;color:#d9c2d3}
-footer nav{display:flex;gap:16px;flex-wrap:wrap;justify-content:flex-end;font-weight:600}
-@media(max-width:700px){footer .wrap{grid-template-columns:minmax(0,1fr)}footer nav{justify-content:flex-start}}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<a class="skip" href="#agenda" id="skip">Pular para o conteúdo</a>
+
 <header class="top">
-<div class="wrap">
-<div class="nav">
-<a class="logo" href="#agenda"><i>SSA</i>Agenda SSA</a>
-<nav class="links">
-<a href="#agenda" data-v="agenda">Agenda</a>
-<a href="#sugerir" data-v="sugerir" class="cta">Sugerir evento</a>
-<a href="#moderar" data-v="moderar" id="navMod" hidden>Moderação <span class="badge" id="pendCount" hidden></span></a>
-</nav>
-</div>
-<div class="hero" id="hero">
-<div class="txt">
-<span class="kicker" id="kick">Festas, shows e cultura na cidade</span>
-<h1>O que rola em Salvador</h1>
-<p class="sub">Do ensaio de verão à lavagem do Bonfim: a agenda da cidade, dia a dia, num lugar só.</p>
-<form class="search" id="fSearch" role="search">
-<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1f0a22" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-<label class="sr" for="q">Buscar</label>
-<input id="q" type="search" placeholder="Artista, festa, local…" autocomplete="off">
-<button type="submit">Buscar</button>
-</form>
-</div>
-<div class="art" aria-hidden="true">
-<svg viewBox="0 0 560 330">
-<circle cx="400" cy="120" r="78" fill="#ffd23f"/>
-<circle cx="400" cy="120" r="104" fill="none" stroke="#ffd23f" stroke-width="3" stroke-dasharray="4 14" opacity=".8"/>
-<!-- Elevador Lacerda -->
-<g fill="#1f0a22">
-<rect x="60" y="120" width="44" height="190"/>
-<rect x="52" y="104" width="60" height="22" rx="3"/>
-<rect x="104" y="130" width="70" height="14"/>
-<rect x="66" y="80" width="32" height="26"/>
-</g>
-<g fill="#ff5a1f"><rect x="70" y="140" width="10" height="16"/><rect x="84" y="140" width="10" height="16"/><rect x="70" y="170" width="10" height="16"/><rect x="84" y="170" width="10" height="16"/><rect x="70" y="200" width="10" height="16"/><rect x="84" y="200" width="10" height="16"/><rect x="70" y="230" width="10" height="16"/><rect x="84" y="230" width="10" height="16"/></g>
-<!-- casario -->
-<g>
-<rect x="150" y="214" width="46" height="96" fill="#2350ff"/><rect x="196" y="196" width="40" height="114" fill="#ffd23f"/><rect x="236" y="222" width="44" height="88" fill="#ff8ab3"/><rect x="280" y="204" width="38" height="106" fill="#fff"/>
-<path d="M146 214h54l-27-18z M192 196h48l-24-18z M232 222h52l-26-18z M276 204h46l-23-18z" fill="#1f0a22"/>
-<g fill="#1f0a22"><rect x="162" y="234" width="10" height="16" rx="5"/><rect x="178" y="234" width="10" height="16" rx="5"/><rect x="206" y="216" width="8" height="14" rx="4"/><rect x="220" y="216" width="8" height="14" rx="4"/><rect x="248" y="240" width="9" height="15" rx="4.5"/><rect x="262" y="240" width="9" height="15" rx="4.5"/><rect x="290" y="222" width="8" height="14" rx="4"/><rect x="302" y="222" width="8" height="14" rx="4"/>
-<rect x="166" y="276" width="14" height="34"/><rect x="210" y="270" width="14" height="40"/><rect x="252" y="278" width="14" height="32"/><rect x="292" y="272" width="14" height="38"/></g>
-</g>
-<!-- Farol da Barra -->
-<path d="M380 310 l14-44 h112 l14 44z" fill="#1f0a22"/>
-<path d="M440 266 l6-120 h18 l6 120z" fill="#fff"/>
-<path d="M444 190 h26 l1.4 22 h-28.8z M442.3 232 h29.4 l1.3 22 h-32z" fill="#1f0a22"/>
-<rect x="444" y="128" width="26" height="20" rx="3" fill="#ffd23f" stroke="#1f0a22" stroke-width="4"/>
-<path d="M440 128 l17-16 17 16z" fill="#1f0a22"/>
-<path d="M470 138 L560 110 L560 164z" fill="#fff" opacity=".35"/>
-<!-- mar -->
-<path d="M0 300 q35-16 70 0 t70 0 t70 0 t70 0 t70 0 t70 0 t70 0 t70 0 V330 H0z" fill="#2350ff"/>
-<path d="M0 316 q35-12 70 0 t70 0 t70 0 t70 0 t70 0 t70 0 t70 0 t70 0 V330 H0z" fill="#1f0a22"/>
-<!-- fitinhas -->
-<g fill="none" stroke-width="5" stroke-linecap="round">
-<path d="M520 20 q-10 40 10 70" stroke="#ff8ab3"/><path d="M534 18 q-8 44 12 72" stroke="#fff"/><path d="M506 22 q-12 38 6 66" stroke="#2350ff"/>
-</g>
-</svg>
-</div>
-</div>
-</div>
+  <div class="wrap nav">
+    <a class="logo" href="#agenda" aria-label="Agenda SSA">Agenda<span class="ssa" aria-hidden="true"><i>S</i><i>S</i><i>A</i></span></a>
+    <nav class="links" aria-label="Principal">
+      <a href="#agenda" data-v="agenda">Agenda</a>
+      <a href="#moderar" data-v="moderar" id="navMod" hidden>Moderação <span class="badge" id="pendCount" hidden></span></a>
+      <a href="#sugerir" data-v="sugerir" class="btn">Sugerir evento</a>
+    </nav>
+  </div>
+
+  <div id="hero">
+    <div class="sky">
+      <svg class="far" viewBox="0 0 1600 120" aria-hidden="true"><path fill="currentColor" d="M-10 120V90H1610V120zM-10 120V70l23-12l23 12V120zM36 120V98l15-12l15 12V120zM66 120V76l13-12l13 12V120zM92 120V82l15-12l15 12V120zM122 120V98l13-10l13 10V120zM148 120V70l20-10l20 10V120zM188 120V88l20-8l20 8V120zM228 120V82l20-12l20 12V120zM268 120V44h-2v-4h3l9-16 9 16h3v4h-2V120zM288 120V66l22-18 22 18V120zM332 120V44h-2v-4h3l9-16 9 16h3v4h-2V120zM360 120V88l13-10l13 10V120zM386 120V94l15-8l15 8V120zM416 120V98l17-12l17 12V120zM450 120V82l17-8l17 8V120zM484 120V98l17-10l17 10V120zM518 120V70l17-8l17 8V120zM552 120V76l15-10l15 10V120zM582 120V88l20-12l20 12V120zM622 120V82l17-10l17 10V120zM656 120V98l13-10l13 10V120zM682 120V70l15-8l15 8V120zM712 120V94l23-10l23 10V120zM758 120V82l15-10l15 10V120zM788 120V94l20-10l20 10V120zM828 120V88l23-12l23 12V120zM874 120V94l15-12l15 12V120zM904 120V76l13-10l13 10V120zM930 120V88l13-10l13 10V120zM956 120V88l17-10l17 10V120zM990 120V88l23-10l23 10V120zM1036 120V76l17-10l17 10V120zM1070 120V82l17-8l17 8V120zM1104 120V76l15-8l15 8V120zM1134 120V70l17-12l17 12V120zM1168 120V88l13-8l13 8V120zM1194 120V44h-2v-4h3l9-16 9 16h3v4h-2V120zM1214 120V66l22-18 22 18V120zM1258 120V44h-2v-4h3l9-16 9 16h3v4h-2V120zM1286 120V98l13-12l13 12V120zM1312 120V88l13-10l13 10V120zM1338 120V94l15-8l15 8V120zM1368 120V88l23-10l23 10V120zM1414 120V76l13-12l13 12V120zM1440 120V76l15-10l15 10V120zM1470 120V98l15-8l15 8V120zM1500 120V88l17-10l17 10V120zM1534 120V88l13-8l13 8V120zM1560 120V88l17-8l17 8V120zM1594 120V70l23-12l23 12V120z"/><path fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" d="M868 120q-2-42 6-84M874 36q-12-12 -24 8M874 36q-9-2 -18 18M874 36q12-12 24 8M874 36q9-2 18 18M874 36q2-14 4 -16M892 120q-2-33 6-66M898 54q-12-12 -24 8M898 54q-9-2 -18 18M898 54q12-12 24 8M898 54q9-2 18 18M898 54q2-14 4 -16M1452 120q-2-41 6-82M1458 38q-12-12 -24 8M1458 38q-9-2 -18 18M1458 38q12-12 24 8M1458 38q9-2 18 18M1458 38q2-14 4 -16M1478 120q-2-32 6-64M1484 56q-12-12 -24 8M1484 56q-9-2 -18 18M1484 56q12-12 24 8M1484 56q9-2 18 18M1484 56q2-14 4 -16M60 120q-2-40 6-80M66 40q-12-12 -24 8M66 40q-9-2 -18 18M66 40q12-12 24 8M66 40q9-2 18 18M66 40q2-14 4 -16"/></svg>
+      <div class="wrap intro">
+        <div class="lead">
+          <h1>O que rola em Salvador</h1>
+          <p>Do ensaio de verão à lavagem do Bonfim: a agenda da cidade, dia a dia, num lugar só.</p>
+          <form class="search" id="fSearch" role="search">
+            <label class="sr" for="q">Buscar por artista, festa ou local</label>
+            <input id="q" type="search" placeholder="Artista, festa ou local" autocomplete="off" enterkeyhint="search">
+            <button type="submit">Buscar</button>
+          </form>
+        </div>
+      <svg class="city" viewBox="0 0 560 310" aria-hidden="true">
+        <path class="i-cloud" d="M158 66a19 19 0 0 1 3-38 28 28 0 0 1 52-8 21 21 0 0 1 36 16 15 15 0 0 1 1 30zM486 56a13 13 0 0 1 2-26 20 20 0 0 1 37-5 15 15 0 0 1 25 11 10 10 0 0 1 1 20z"/>
+        <!-- sol (lua no tema escuro) -->
+        <circle class="i-sun" cx="400" cy="120" r="78"/>
+        <circle class="i-ring" cx="400" cy="120" r="104" fill="none" stroke-width="3" stroke-dasharray="4 14"/>
+        <!-- Elevador Lacerda -->
+        <path class="i-navy" d="M66 80h32v24h14v22h-8v4h70v14h-10v166h-14V144h-46v166H60V126h-8v-22h14z"/>
+        <g class="i-window"><rect x="70" y="140" width="10" height="16"/><rect x="84" y="140" width="10" height="16"/><rect x="70" y="170" width="10" height="16"/><rect x="84" y="170" width="10" height="16"/><rect x="70" y="200" width="10" height="16"/><rect x="84" y="200" width="10" height="16"/><rect x="70" y="230" width="10" height="16"/><rect x="84" y="230" width="10" height="16"/><rect x="70" y="260" width="10" height="16"/><rect x="84" y="260" width="10" height="16"/></g>
+        <!-- casario -->
+        <path class="i-blue" d="M150 214h46v96h-46z"/><path class="i-yellow" d="M196 196h40v114h-40z"/><path class="i-pink" d="M236 222h44v88h-44z"/><path class="i-white" d="M280 204h38v106h-38z"/>
+        <path class="i-navy" d="M146 214h54l-27-18zM192 196h48l-24-18zM232 222h52l-26-18zM276 204h46l-23-18z"/>
+        <g class="i-navy"><rect x="162" y="234" width="10" height="16" rx="5"/><rect x="178" y="234" width="10" height="16" rx="5"/><rect x="206" y="216" width="8" height="14" rx="4"/><rect x="220" y="216" width="8" height="14" rx="4"/><rect x="248" y="240" width="9" height="15" rx="4.5"/><rect x="262" y="240" width="9" height="15" rx="4.5"/><rect x="290" y="222" width="8" height="14" rx="4"/><rect x="302" y="222" width="8" height="14" rx="4"/><path d="M166 276h14v34h-14zM210 270h14v40h-14zM252 278h14v32h-14zM292 272h14v38h-14z"/></g>
+        <!-- Farol da Barra -->
+        <linearGradient id="feixe" gradientUnits="userSpaceOnUse" x1="470" y1="0" x2="760" y2="0"><stop stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <path fill="url(#feixe)" d="M470 138L760 48v180z"/>
+        <path class="i-navy" d="M380 310l14-44h112l14 44z"/>
+        <path class="i-white" d="M440 266l6-120h18l6 120z"/>
+        <path class="i-navy" d="M444 190h26l1.4 22h-28.8zM442.3 232h29.4l1.3 22h-32z"/>
+        <rect class="i-lamp" x="444" y="128" width="26" height="20" rx="3" stroke-width="4"/>
+        <path class="i-navy" d="M440 128l17-16 17 16z"/>
+      </svg>
+      </div>
+    </div>
+    <div class="gate"></div>
+    <div class="ribbons" id="days" role="group" aria-label="Escolha o dia"></div>
+    <div class="shore"><div class="wave far-wave"></div><div class="wave"></div>
+    <div class="wrap ribfoot">
+      <p>Quanto mais comprida a fita, mais eventos.</p>
+      <div class="arrows">
+        <button type="button" data-step="-1" aria-label="Dias anteriores"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" data-step="1" aria-label="Próximos dias"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+    </div>
+  </div>
+  <div class="wave edge"></div>
 </header>
 
 <div class="bar" id="bar">
-<div class="wrap">
-<div class="days" id="days" aria-label="Escolha o dia"></div>
-<div class="row">
-<label class="sr" for="cat">Categoria</label><select class="sel" id="cat"></select>
-<label class="sr" for="bairro">Bairro</label><select class="sel" id="bairro"></select>
-<button class="tog" id="free" aria-pressed="false">Só grátis</button>
-<button class="clear" id="clear" hidden>Limpar filtros</button>
-</div>
-</div>
+  <div class="wrap filters" role="group" aria-label="Filtros">
+    <button class="tog" type="button" id="fds" aria-pressed="false">Fim de semana</button>
+    <label class="sr" for="dia">Dia</label><select class="sel" id="dia"></select>
+    <label class="sr" for="cat">Categoria</label><select class="sel" id="cat"></select>
+    <label class="sr" for="bairro">Bairro</label><select class="sel" id="bairro"></select>
+    <button class="tog" type="button" id="free" aria-pressed="false">Só grátis</button>
+  </div>
 </div>
 
-<main class="wrap">
-<section id="v-agenda">
-<div class="count"><span id="count">Carregando a agenda…</span><span id="status"></span></div>
-<div id="list"><div class="grid" style="margin-top:20px"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div>
-</section>
+<main class="wrap" id="conteudo" tabindex="-1">
+  <section id="v-agenda" aria-label="Eventos">
+    <div class="count"><span id="count" role="status">Carregando a agenda…</span><button class="linkbtn" type="button" id="clear" hidden>Limpar filtros</button></div>
+    <div id="list"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+  </section>
 
-<section id="v-sugerir" hidden>
-<h1 class="pt">Sugira um evento</h1>
-<p>Festa, show, roda de samba, feira, peça… se acontece em Salvador, cabe aqui.</p>
-<div class="page">
-<div class="panel"><form class="f" id="fSug"></form><div id="sugMsg"></div></div>
-<aside class="how">
-<h2>Como funciona</h2>
-<ol>
-<li><span><b>Você envia</b>Preencha o que souber. Nome, data e local já ajudam.</span></li>
-<li><span><b>A gente confere</b>Toda sugestão é revisada antes de entrar na agenda.</span></li>
-<li><span><b>Vai pro ar</b>Aprovado, o evento aparece pra todo mundo.</span></li>
-</ol>
-</aside>
-</div>
-</section>
+  <section id="v-sugerir" hidden>
+    <h1 class="pt">Sugira um evento</h1>
+    <p>Festa, show, roda de samba, feira, peça… se acontece em Salvador, cabe aqui.</p>
+    <div class="page">
+      <div><form class="f" id="fSug"></form><div id="sugMsg" role="status"></div></div>
+      <aside class="how">
+        <h2>Como funciona</h2>
+        <ol>
+          <li><span class="ribbon" data-wd="0" aria-hidden="true"><b>1</b></span><span><b>Você envia</b>Nome, data, categoria e local bastam. O resto ajuda.</span></li>
+          <li><span class="ribbon" data-wd="2" aria-hidden="true"><b>2</b></span><span><b>A gente confere</b>Toda sugestão é revisada antes de entrar na agenda.</span></li>
+          <li><span class="ribbon" data-wd="4" aria-hidden="true"><b>3</b></span><span><b>Vai pro ar</b>Aprovado, o evento aparece pra todo mundo.</span></li>
+        </ol>
+      </aside>
+    </div>
+  </section>
 
-<section id="v-login" hidden>
-<h1 class="pt">Área do organizador</h1>
-<p>Entre com o e-mail e a senha de administrador.</p>
-<div class="page"><div class="panel">
-<form class="f" id="fLogin" style="grid-template-columns:minmax(0,1fr)">
-<label for="l_email">E-mail<input class="inp" id="l_email" type="email" required autocomplete="username"></label>
-<label for="l_pass">Senha<input class="inp" id="l_pass" type="password" required autocomplete="current-password"></label>
-<div><button class="btn" type="submit">Entrar</button></div>
-</form><div id="loginMsg"></div>
-</div></div>
-</section>
+  <section id="v-login" hidden>
+    <h1 class="pt">Área do organizador</h1>
+    <p>Entre com o e-mail e a senha de administrador.</p>
+    <div class="page narrow"><div>
+      <form class="f" id="fLogin">
+        <label for="l_email">E-mail<input class="inp" id="l_email" type="email" required autocomplete="username"></label>
+        <label for="l_pass">Senha<input class="inp" id="l_pass" type="password" required autocomplete="current-password"></label>
+        <div class="row"><button class="btn" type="submit">Entrar</button></div>
+      </form><div id="loginMsg" role="alert"></div>
+    </div></div>
+  </section>
 
-<section id="v-moderar" hidden>
-<h1 class="pt">Moderação</h1>
-<p>Aprove o que o público sugeriu e cuide da agenda.</p>
-<div class="tabs" id="modTabs">
-<button class="tog" data-t="pend" aria-pressed="true">Sugestões <span class="badge" id="tabPend">0</span></button>
-<button class="tog" data-t="evs" aria-pressed="false">Eventos publicados <span class="badge" id="tabEvs">0</span></button>
-<span class="sp"></span>
-<button class="btn sun" id="newEv" type="button">+ Cadastrar evento</button>
-<button class="btn ghost" id="logout" type="button" hidden>Sair</button>
-</div>
-<div id="modList"></div>
-</section>
+  <section id="v-moderar" hidden>
+    <h1 class="pt">Moderação</h1>
+    <p>Aprove o que o público sugeriu e cuide da agenda.</p>
+    <div class="tabs" id="modTabs">
+      <button class="tog" type="button" data-t="pend" aria-pressed="true">Sugestões <span class="badge" id="tabPend">0</span></button>
+      <button class="tog" type="button" data-t="evs" aria-pressed="false">Eventos publicados <span class="badge calm" id="tabEvs">0</span></button>
+      <span class="sp"></span>
+      <button class="btn" id="newEv" type="button">Cadastrar evento</button>
+      <button class="btn ghost" id="logout" type="button" hidden>Sair</button>
+    </div>
+    <div id="modMsg" role="alert"></div>
+    <div id="modList"></div>
+  </section>
 </main>
 
-<dialog id="dlg">
-<h2 id="dlgT">Cadastrar evento</h2>
-<form class="f" id="fEv"></form>
+<dialog id="dlg" aria-labelledby="dlgT">
+  <h2 id="dlgT">Cadastrar evento</h2>
+  <form class="f" id="fEv"></form>
 </dialog>
 
 <footer>
-<div class="wrap">
-<div>
-<a class="logo" href="#agenda"><i>SSA</i>Agenda SSA</a>
-<p>Guia colaborativo de festas e eventos em Salvador. As informações podem mudar: confirme data, horário e preço com o organizador antes de sair de casa.</p>
-</div>
-<nav><a href="#agenda">Agenda</a><a href="#sugerir">Sugerir evento</a><a href="#admin">Área do organizador</a></nav>
-</div>
+  <div class="wrap">
+    <div>
+      <a class="logo" href="#agenda" aria-label="Agenda SSA">Agenda<span class="ssa" aria-hidden="true"><i>S</i><i>S</i><i>A</i></span></a>
+      <p>Guia colaborativo de festas e eventos em Salvador. As informações podem mudar: confirme data, horário e preço com o organizador antes de sair de casa.</p>
+    </div>
+    <nav aria-label="Rodapé"><a href="#agenda">Agenda</a><a href="#sugerir">Sugerir evento</a><a href="#admin">Área do organizador</a></nav>
+  </div>
 </footer>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script src="api-supabase.js"></script>
+<script src="agenda-core.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>

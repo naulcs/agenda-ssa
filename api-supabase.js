@@ -1,6 +1,7 @@
 // Dados do site público: Supabase.
 {
 const CFG=window.AGENDA_CONFIG||{};
+const LOAD_ERROR="Não foi possível carregar a agenda agora.";
 let sb=null,cb=null,isAdmin=false;
 async function q(p){const {data,error}=await p;if(error)throw error;return data}
 const clean=o=>{const c={};["titulo","data","data_fim","hora","local","bairro","categoria","preco","gratuito","link","descricao"].forEach(k=>{const v=o[k];c[k]=k==="gratuito"?!!v:(v===""||v==null?null:v)});return c};
@@ -8,7 +9,7 @@ async function loadAll(){
   let ev=sb.from("eventos").select("*").order("data");
   if(!isAdmin)ev=ev.gte("data",(()=>{const d=new Date();d.setDate(d.getDate()-60);return d.toISOString().slice(0,10)})());
   const {data,error}=await ev;
-  if(error){cb.status("Não foi possível carregar a agenda agora.");return}
+  if(error){cb.status(LOAD_ERROR,true);return}
   cb.events(data);
   if(isAdmin){const s=await sb.from("sugestoes").select("*").eq("status","pendente");cb.suggestions(s.data||[])}
 }
@@ -22,8 +23,10 @@ window.AgendaAPI={
   start(c){cb=c;
     if(!CFG.url||!CFG.anonKey||!window.supabase){c.status("Site ainda não conectado ao banco de dados (preencha config.js).");return}
     sb=window.supabase.createClient(CFG.url,CFG.anonKey);
-    sb.auth.getSession().then(({data})=>setSession(data.session).catch(()=>{}));
+    // Se a sessão salva falhar, abre a agenda como visitante em vez de ficar carregando para sempre.
+    sb.auth.getSession().then(({data})=>setSession(data.session)).catch(()=>setSession(null)).catch(()=>c.status(LOAD_ERROR,true));
   },
+  reload:()=>loadAll(),
   async suggest(o){if(!sb)throw new Error();const {error}=await sb.from("sugestoes").insert({...clean(o),contato:o.contato||null});if(error)throw error},
   async login(email,password){const {data,error}=await sb.auth.signInWithPassword({email,password});if(error){const e=new Error();e.userMsg="E-mail ou senha incorretos.";throw e}await setSession(data.session)},
   async logout(){await sb.auth.signOut();isAdmin=false;cb.admin(false);await loadAll()},
