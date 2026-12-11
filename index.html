@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda Salvador</title>
+<meta name="description" content="Agenda de festas, shows e eventos em Salvador, Bahia. Veja o que rola na cidade e sugira eventos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1430);--ink:light-dark(#111633,#eef1ff);--mute:light-dark(#555b78,#a9b0d6);
+--blue:#1846d1;--blue2:light-dark(#e8eeff,#16214f);--pink:#ff3d7f;--line:light-dark(#dfe3f3,#26315f);--card:light-dark(#fff,#121b3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--blue);color:#fff;position:relative;overflow:hidden}
+header svg.bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:16px;position:relative}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.01em;text-decoration:none}
+.logo span{color:var(--pink);background:#fff;border-radius:6px;padding:0 6px;margin-left:4px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a{color:#fff;text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:#fff;color:var(--blue)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.hero{position:relative;padding:34px 0 30px}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0 0 10px;font-weight:800;letter-spacing:-.02em;max-width:16ch}
+.hero p{margin:0;max-width:60ch;color:#dfe6ff;font-size:17px}
+.filters{position:relative;display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:10px;margin-top:22px}
+.filters input,.filters select{width:100%}
+@media(max-width:700px){.filters{grid-template-columns:minmax(0,1fr)}}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;min-height:46px}
+header input,header select{border-color:transparent}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;position:relative}
+.chip{border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;border-radius:999px;padding:8px 14px;font:600 15px Archivo,sans-serif;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--pink);border-color:var(--pink)}
+main{padding:28px 0 60px}
+.bar{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.bar b{font-size:22px}
+.day{margin-top:26px}
+.day h2{font-size:15px;font-weight:800;color:var(--blue);margin:0 0 10px;padding-bottom:6px;border-bottom:2px solid var(--line)}
+:root[data-theme=dark] .day h2{color:#8fa8ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .day h2{color:#8fa8ff}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.ev{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.ev h3{margin:0;font-size:19px;line-height:1.2}
+.meta{color:var(--mute);font-size:15px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:13px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--blue2);color:var(--ink)}
+.tag.free{background:var(--pink);color:#fff}
+.ev p{margin:4px 0 0;font-size:15px}
+.ev a.more{font-weight:600;color:var(--blue);margin-top:auto;padding-top:6px}
+:root[data-theme=dark] .ev a.more{color:#8fa8ff}
+.empty{padding:40px 20px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:16px;margin-top:20px}
+button.btn{font:600 16px Archivo,sans-serif;border:0;border-radius:12px;padding:12px 18px;min-height:46px;cursor:pointer;background:var(--blue);color:#fff}
+button.alt{background:var(--blue2);color:var(--ink)}
+button.pink{background:var(--pink)}
+button.danger{background:transparent;color:#d1213b;border:1.5px solid currentColor}
+form.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:820px}
+form.f label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:15px}
+form.f .full{grid-column:1/-1}
+form.f small{font-weight:400;color:var(--mute)}
+@media(max-width:600px){form.f{grid-template-columns:minmax(0,1fr)}}
+.check{flex-direction:row!important;align-items:center;gap:10px!important}
+.check input{min-height:auto;width:22px;height:22px}
+.note{padding:14px 16px;border-radius:12px;background:var(--blue2);margin:14px 0;max-width:820px}
+.note.ok{background:#1f9d55;color:#fff}
+.note.err{background:#d1213b;color:#fff}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px}
+.tabs button[aria-pressed=true]{background:var(--blue);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.pend{border-left:5px solid var(--pink)}
+.small{font-size:13px;color:var(--mute)}
+footer{border-top:1.5px solid var(--line);padding:20px 0;color:var(--mute);font-size:14px}
+[hidden]{display:none!important}
+dialog{border:0;border-radius:18px;padding:22px;max-width:860px;width:calc(100% - 24px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(5,10,40,.55)}
+@media(prefers-reduced-motion:no-preference){.ev{transition:transform .15s}.ev:hover{transform:translateY(-2px)}}
+</style>
+</head>
+<body>
+<header>
+<svg class="bg" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<g fill="none" stroke-width="10" stroke-linecap="round" opacity=".9">
+<path d="M760 -20 C 820 120, 700 220, 860 420" stroke="#ff3d7f"/>
+<path d="M820 -20 C 880 140, 760 240, 920 420" stroke="#ffd23f"/>
+<path d="M880 -20 C 940 160, 820 260, 980 420" stroke="#2fd17a"/>
+<path d="M940 -20 C 1000 180, 880 280, 1040 420" stroke="#ffffff" opacity=".7"/>
+<path d="M1000 -20 C 1060 200, 940 300, 1100 420" stroke="#7fd3ff"/>
+<path d="M1060 -20 C 1120 220, 1000 320, 1160 420" stroke="#ff8a3d"/>
+</g>
+</svg>
+<div class="wrap">
+<div class="top">
+<a class="logo" href="#agenda">Agenda<span>SSA</span></a>
+<nav>
+<a href="#agenda" data-v="agenda">Agenda</a>
+<a href="#sugerir" data-v="sugerir">Sugerir evento</a>
+<a href="#moderar" data-v="moderar" id="navMod" hidden>Moderação <span id="pendCount"></span></a>
+</nav>
+</div>
+<div class="hero" id="heroAgenda">
+<h1>O que rola em Salvador</h1>
+<p>Festas, shows, feiras, teatro, esporte e tudo mais que acontece na cidade, num só lugar.</p>
+<div class="filters">
+<input id="q" type="search" placeholder="Buscar por nome, local ou artista" aria-label="Buscar">
+<select id="cat" aria-label="Categoria"></select>
+<select id="bairro" aria-label="Bairro"></select>
+</div>
+<div class="chips" id="per"></div>
+</div>
+<div class="hero" id="heroOther" hidden>
+<h1 id="h1o"></h1>
+<p id="po"></p>
+</div>
+</div>
+</header>
+
+<main class="wrap">
+<section id="v-agenda">
+<div class="bar"><b id="count">Carregando eventos…</b><span class="small" id="status"></span></div>
+<div id="list"></div>
+</section>
+
+<section id="v-sugerir" hidden>
+<div class="note" id="sugNote">Viu um evento que não está na agenda? Mande para a gente. Toda sugestão é revisada antes de aparecer no site.</div>
+<form class="f" id="fSug"></form>
+<div id="sugMsg"></div>
+</section>
+
+<section id="v-login" hidden>
+<form class="f" id="fLogin" style="max-width:420px;grid-template-columns:minmax(0,1fr)">
+<label for="l_email">E-mail<input id="l_email" type="email" required autocomplete="username"></label>
+<label for="l_pass">Senha<input id="l_pass" type="password" required autocomplete="current-password"></label>
+<div class="row"><button class="btn" type="submit">Entrar</button></div>
+</form>
+<div id="loginMsg"></div>
+</section>
+
+<section id="v-moderar" hidden>
+<div class="tabs" id="modTabs">
+<button class="btn alt" data-t="pend" aria-pressed="true">Sugestões pendentes</button>
+<button class="btn alt" data-t="evs" aria-pressed="false">Eventos publicados</button>
+<button class="btn pink" id="newEv" type="button">Cadastrar evento</button>
+<button class="btn danger" id="logout" type="button">Sair</button>
+</div>
+<div id="modList"></div>
+</section>
+</main>
+
+<dialog id="dlg">
+<h2 id="dlgT" style="margin-top:0">Cadastrar evento</h2>
+<form class="f" id="fEv"></form>
+</dialog>
+
+<footer><div class="wrap">Agenda SSA · guia colaborativo de eventos em Salvador. Confirme data e horário com o organizador antes de sair de casa. · <a href="#admin">Área do organizador</a></div></footer>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
