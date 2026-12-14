@@ -39,6 +39,7 @@ function dayName(day) {
 
 let eventos = [], sugestoes = [], isAdmin = false, loaded = false;
 let dia = "", modTab = "pend", editing = null, confirmId = null;
+let sugConfirmed = "", evConfirmed = "", sheet = null, sheetText = "";
 
 /* ---------- peças ---------- */
 const options = (list) => list.map((c) => `<option>${esc(c)}</option>`).join("");
@@ -70,7 +71,7 @@ function actionsHtml(ev, mode) {
   return "";
 }
 
-function rowHtml(ev, mode = "") {
+function rowHtml(ev, mode = "", extra = "") {
   const place = [ev.local, ev.bairro !== ev.local ? ev.bairro : ""].filter(Boolean).join(", ");
   const text = Core.description(ev);
   return `<article class="ev">
@@ -80,7 +81,7 @@ function rowHtml(ev, mode = "") {
       <p>${ev.categoria ? `<span class="cat">${esc(ev.categoria)}</span> ` : ""}${esc(place)}</p>
       ${text ? `<p>${esc(text)}</p>` : ""}
       ${okUrl(ev.link) ? `<a class="more" href="${esc(ev.link.trim())}" target="_blank" rel="noopener noreferrer">Ingressos e informações ${ICON_OUT}</a>` : ""}
-      ${actionsHtml(ev, mode)}
+      ${extra}${actionsHtml(ev, mode)}
     </div>
     <div class="price">${priceHtml(ev)}</div>
   </article>`;
@@ -89,6 +90,10 @@ function rowHtml(ev, mode = "") {
 function emptyHtml(title, text, actions = "") {
   return `<div class="empty"><b>${esc(title)}</b>${esc(text)}${actions ? `<div class="act">${actions}</div>` : ""}</div>`;
 }
+
+/** "Ensaio do Olodum (20 de jan)" para os avisos de repetido. */
+const dupName = (ev) => `"${ev.titulo}" (${shortDate(ev.data)})`;
+const sameAs = (o) => JSON.stringify(o);
 
 function showMessage(el, text, kind) {
   el.innerHTML = `<div class="note ${kind}"></div>`;
@@ -263,10 +268,21 @@ $("#fSug").addEventListener("submit", async (e) => {
   e.preventDefault();
   const form = e.target, button = form.querySelector("[type=submit]");
   if (form.elements.site.value) { form.reset(); return; }
+  const item = readForm(form), dups = Core.findDuplicates(item, eventos);
+  if (Core.hasSame(dups)) {
+    showMessage($("#sugMsg"), `Esse evento já está na agenda: ${dupName(dups[0].ev)}. Obrigado por avisar!`, "ok");
+    return;
+  }
+  if (dups.length && sugConfirmed !== sameAs(item)) {
+    sugConfirmed = sameAs(item);
+    showMessage($("#sugMsg"), `Parece que já temos ${dupName(dups[0].ev)}. Se for outro evento, clique em Enviar sugestão de novo.`, "warn");
+    return;
+  }
   button.disabled = true;
   try {
-    await API.suggest({ ...readForm(form), contato: form.elements.contato.value.trim() });
+    await API.suggest({ ...item, contato: form.elements.contato.value.trim() });
     form.reset();
+    sugConfirmed = "";
     showMessage($("#sugMsg"), "Sugestão enviada! Ela entra na agenda assim que for aprovada.", "ok");
   } catch (err) {
     showMessage($("#sugMsg"), String((err && err.userMsg) || "Não deu para enviar agora. Confira os campos e tente de novo."), "err");
@@ -290,11 +306,26 @@ function renderMod() {
   $("#tabEvs").textContent = eventos.length;
   $$("#modTabs [data-t]").forEach((b) => setOn(b, b.dataset.t === modTab));
   if (modTab === "evs") $("#modList").innerHTML = eventsTabHtml();
-  else $("#modList").innerHTML = pend.length ? `<h2 class="sr">Sugestões pendentes</h2>${pend.map((s) => rowHtml(s, "pend")).join("")}` : emptyHtml("Tudo em dia", "Nenhuma sugestão esperando revisão.");
+  else $("#modList").innerHTML = pend.length ? pendingHtml(pend) : emptyHtml("Tudo em dia", "Nenhuma sugestão esperando revisão.");
+}
+/** Cada sugestão é comparada com a agenda e com as sugestões mais antigas. */
+function pendingDups(pend) {
+  return pend.map((s, i) => {
+    const inAgenda = Core.findDuplicates(s, eventos), inPend = Core.findDuplicates(s, pend.slice(0, i));
+    const same = Core.hasSame(inAgenda) || Core.hasSame(inPend);
+    const first = inAgenda[0] || inPend[0];
+    return { s, same, text: !first ? "" : same ? `Repetido: ${inAgenda.length && Core.hasSame(inAgenda) ? "já está na agenda como" : "igual à sugestão"} ${dupName(first.ev)}.` : `Parecido com ${dupName(first.ev)}${inAgenda[0] ? ", que já está na agenda" : ", outra sugestão"}. Confira antes de aprovar.` };
+  });
+}
+function pendingHtml(pend) {
+  const list = pendingDups(pend), repeated = list.filter((x) => x.same).length;
+  const bulk = repeated ? `<div class="note warn bulk"><span>${plural(repeated, "sugestão repete", "sugestões repetem")} o que já existe.</span><button class="btn" data-a="recusarRepetidas">Recusar ${repeated === 1 ? "a repetida" : `as ${repeated} repetidas`}</button></div>` : "";
+  return `<h2 class="sr">Sugestões pendentes</h2>${bulk}${list.map((x) => rowHtml(x.s, "pend", x.text ? `<p class="dup${x.same ? " same" : ""}">${esc(x.text)}</p>` : "")).join("")}`;
 }
 function openEv(ev, title, fromSug = false) {
   const form = $("#fEv");
   editing = { id: ev?.id || null, fromSug };
+  evConfirmed = "";
   $("#dlgT").textContent = title;
   $("#dlgMsg").innerHTML = "";
   form.reset();
@@ -333,14 +364,23 @@ $("#cancelEv").addEventListener("click", () => $("#dlg").close());
 $("#fEv").addEventListener("submit", async (e) => {
   e.preventDefault();
   const o = readForm(e.target), button = e.target.querySelector("[type=submit]");
+  const others = editing.fromSug ? eventos : eventos.filter((ev) => ev.id !== editing.id);
+  const dups = Core.findDuplicates(o, others);
+  if (dups.length && evConfirmed !== sameAs(o)) {
+    evConfirmed = sameAs(o);
+    const what = Core.hasSame(dups) ? "Já existe" : "Parece que já existe";
+    showMessage($("#dlgMsg"), `${what} ${dupName(dups[0].ev)} na agenda. Se for outro evento, clique em salvar de novo.`, "warn");
+    return;
+  }
   button.disabled = true;
   $("#dlgMsg").innerHTML = "";
   try {
     if (editing.fromSug) await API.approve(sugestoes.find((s) => s.id === editing.id), o);
     else await API.saveEvent(editing.id, o);
+    evConfirmed = "";
     $("#dlg").close();
-  } catch {
-    showMessage($("#dlgMsg"), "Não foi possível salvar. Nada foi perdido: confira a conexão e tente de novo.", "err");
+  } catch (err) {
+    showMessage($("#dlgMsg"), err?.repeated ? "O banco recusou: já existe um evento com esse nome, nesse dia e nesse local." : "Não foi possível salvar. Nada foi perdido: confira a conexão e tente de novo.", "err");
   }
   button.disabled = false;
 });
@@ -350,7 +390,9 @@ $("#modList").addEventListener("click", async (e) => {
   const { id, a } = b.dataset;
   const sug = sugestoes.find((s) => s.id === id), ev = eventos.find((x) => x.id === id);
   try {
-    if (a === "aprovar") { b.disabled = true; await API.approve(sug, sug); }
+    if (a === "aprovar" && Core.hasSame(Core.findDuplicates(sug, eventos))) flash("Essa sugestão já está na agenda. Use Recusar.");
+    else if (a === "aprovar") { b.disabled = true; await API.approve(sug, sug); }
+    else if (a === "recusarRepetidas") { b.disabled = true; await rejectRepeated(); }
     else if (a === "editarSug") openEv(sug, "Revisar antes de publicar", true);
     else if (a === "recusar") { b.disabled = true; await API.reject(sug); }
     else if (a === "editar") openEv(ev, "Editar evento");
@@ -358,6 +400,80 @@ $("#modList").addEventListener("click", async (e) => {
   } catch {
     b.disabled = false;
     flash("A ação falhou. Tente de novo.");
+  }
+});
+
+async function rejectRepeated() {
+  const pend = sugestoes.filter((s) => s.status === "pendente").sort((a, b) => String(a.criado_em).localeCompare(String(b.criado_em)));
+  for (const { s } of pendingDups(pend).filter((x) => x.same)) await API.reject(s);
+}
+
+/* ---------- importar planilha ---------- */
+const SHEET_MODEL = "titulo;data;data_fim;hora;categoria;local;bairro;preco;gratuito;link;descricao\r\nEnsaio de verão;20/01/2027;;20h;Show;Largo do Pelourinho;Pelourinho;A partir de R$ 40;não;https://instagram.com/exemplo;Ensaio aberto ao público\r\n";
+const STATUS_TEXT = { novo: "Novo", parecido: "Parecido", repetido: "Repetido", erro: "Com erro" };
+$("#impModel").href = "data:text/csv;charset=utf-8," + encodeURIComponent("\uFEFF" + SHEET_MODEL);
+
+/** Excel em português costuma salvar em Windows-1252; o resto, em UTF-8. */
+function decodeSheet(buffer) {
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(buffer); }
+  catch { return new TextDecoder("windows-1252").decode(buffer); }
+}
+function sheetRowHtml(r) {
+  const why = r.status === "erro" ? r.problems.join(", ")
+    : r.status === "repetido" ? (r.inFile ? `igual a ${dupName(r.matches[0].ev)}, mais acima no arquivo` : `já está na agenda como ${dupName(r.matches[0].ev)}`)
+    : r.status === "parecido" ? `parecido com ${dupName(r.matches[0].ev)}` : "";
+  const pick = r.status === "parecido" ? `<label class="chk"><input type="checkbox" data-line="${r.line}">Importar mesmo assim</label>` : "";
+  const when = r.ev.data ? `${weekday(r.ev.data)}, ${shortDate(r.ev.data)}` : "sem data";
+  return `<li class="imp ${r.status}"><span class="tag">${STATUS_TEXT[r.status]}</span><div><b>${esc(r.ev.titulo || "(sem nome)")}</b><small>Linha ${r.line} · ${esc(when)}${why ? ` · ${esc(why)}` : ""}</small>${pick}</div></li>`;
+}
+function chosenRows() {
+  const picked = new Set($$("#impList [data-line]:checked").map((c) => Number(c.dataset.line)));
+  return (sheet || []).filter((r) => r.status === "novo" || (r.status === "parecido" && picked.has(r.line)));
+}
+function updateImportButton() {
+  const n = chosenRows().length;
+  $("#impGo").disabled = !n;
+  $("#impGo").textContent = n ? `Importar ${plural(n, "evento")}` : "Importar";
+}
+function renderSheet() {
+  const read = Core.readSheet(sheetText);
+  if (read.error) { sheet = null; $("#impSum").innerHTML = ""; $("#impList").innerHTML = ""; showMessage($("#impMsg"), read.error, "err"); updateImportButton(); return; }
+  sheet = Core.classifyImport(read.rows, eventos);
+  const count = (st) => sheet.filter((r) => r.status === st).length;
+  const parts = [[count("novo"), "novo", "novos"], [count("parecido"), "parecido", "parecidos"], [count("repetido"), "repetido", "repetidos"], [count("erro"), "com erro", "com erro"]].filter(([n]) => n);
+  $("#impSum").innerHTML = `<p><b>${plural(sheet.length, "linha")}:</b> ${parts.map(([n, one, many]) => plural(n, one, many)).join(", ")}. Repetidos e linhas com erro não entram; os parecidos só entram se você marcar.</p>`;
+  const order = { erro: 0, parecido: 1, repetido: 2, novo: 3 };
+  $("#impList").innerHTML = `<ul class="imps">${[...sheet].sort((a, b) => order[a.status] - order[b.status] || a.line - b.line).map(sheetRowHtml).join("")}</ul>`;
+  updateImportButton();
+}
+$("#impOpen").addEventListener("click", () => {
+  sheet = null; sheetText = "";
+  $("#impFile").value = "";
+  ["#impSum", "#impList", "#impMsg"].forEach((s) => { $(s).innerHTML = ""; });
+  updateImportButton();
+  $("#dlgImp").showModal();
+});
+$("#impClose").addEventListener("click", () => $("#dlgImp").close());
+$("#impFile").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  $("#impMsg").innerHTML = "";
+  if (!file) return;
+  sheetText = decodeSheet(await file.arrayBuffer());
+  renderSheet();
+});
+$("#impList").addEventListener("change", updateImportButton);
+$("#impGo").addEventListener("click", async () => {
+  const rows = chosenRows(), button = $("#impGo");
+  button.disabled = true;
+  button.textContent = "Importando…";
+  try {
+    const saved = await API.importEvents(rows.map((r) => r.ev));
+    renderSheet();
+    showMessage($("#impMsg"), `${plural(saved, "evento importado", "eventos importados")}. Eles já estão no ar.`, "ok");
+  } catch (err) {
+    renderSheet();
+    const done = err?.saved ? `${plural(err.saved, "evento foi importado", "eventos foram importados")} antes do erro. A lista acima já mostra o que falta. ` : "";
+    showMessage($("#impMsg"), done + (err?.repeated ? "O banco recusou um evento repetido." : "Não foi possível importar agora. Tente de novo."), "err");
   }
 });
 

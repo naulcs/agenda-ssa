@@ -286,3 +286,22 @@ footer nav a { display: inline-flex; align-items: center; min-height: 44px; font
   .ribbon, .ssa i { clip-path: none; border: 1px solid; }
   .day[aria-pressed="true"] .ribbon { border-width: 4px; }
 }
+
+/* ---------- repetidos e importação ---------- */
+.note.warn { background: #ffd23f; color: var(--navy); }
+.note.bulk { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.note.bulk .btn { background: var(--navy); color: #fff; }
+.dup { margin: 10px 0 0; padding: 8px 12px; border-left: 4px solid #e8a400; border-radius: 4px; background: var(--soft); font-size: 15px; font-weight: 600; }
+.dup.same { border-left-color: #b81d2a; }
+.file { display: grid; gap: 6px; margin: 18px 0 6px; font-weight: 600; }
+#impSum p { margin: 16px 0 8px; }
+.imps { margin: 0 0 16px; padding: 0; list-style: none; }
+.imp { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: start; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.imp b, .imp small { display: block; overflow-wrap: anywhere; }
+.imp small { margin-top: 2px; color: var(--mute); font-size: 14px; }
+.imp .chk { margin-top: 8px; font-size: 15px; }
+.imp .tag { padding: 3px 8px; border-radius: 4px; font-size: 13px; font-weight: 750; text-align: center; color: #fff; }
+.imp.novo .tag { background: #0b7443; }
+.imp.parecido .tag { background: #ffd23f; color: var(--navy); }
+.imp.repetido .tag { background: #5b6178; }
+.imp.erro .tag { background: #b81d2a; }

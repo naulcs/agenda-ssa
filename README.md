@@ -34,6 +34,12 @@ Se preferir manter o repositório privado, dá para usar a Vercel: entre em http
 4. Numa consulta nova, cole o conteúdo de `supabase/aviso_email.sql` e clique **Run**.
 5. Envie uma sugestão pelo site. O e-mail chega em até um minuto (olhe também o spam). Se não chegar, rode `select status_code, content from net._http_response order by created desc limit 3;` para ver a resposta do Resend.
 
+### 5. Trava contra eventos repetidos
+No SQL Editor, cole o conteúdo de `supabase/repetidos.sql` e clique **Run**. O banco passa a recusar evento ou sugestão com o mesmo nome, nas mesmas datas e no mesmo local de um evento já publicado (e sugestão igual a outra que ainda espera moderação). Nomes parecidos não são travados: o site avisa e você decide. Depois disso, não rode o `seed_verao.sql` de novo, porque os eventos dele já existem.
+
+### Importar muitos eventos de uma vez
+Na moderação, clique **Importar planilha** e escolha um arquivo CSV (Excel: *Salvar como > CSV*; Google Planilhas: *Arquivo > Fazer download > CSV*). Ali há uma planilha modelo para baixar. Colunas: `titulo` e `data` (obrigatórias), `data_fim`, `hora`, `categoria`, `local`, `bairro`, `preco`, `gratuito` (sim/não), `link`, `descricao`. Datas como `20/01/2027` ou `2027-01-20`; horários como `20h` ou `20:30`. Antes de gravar, o site mostra cada linha como nova, parecida, repetida ou com erro; só entram as novas e as parecidas que você marcar.
+
 ## Arquivos
 - `index.html`, `ui.js`: o site (estrutura e telas).
 - `styles.css`: o visual. As regras dele estão em `DESIGN.md`.

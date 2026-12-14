@@ -141,6 +141,7 @@
       <button class="tog" type="button" data-t="evs" aria-pressed="false">Eventos publicados <span class="badge calm" id="tabEvs">0</span></button>
       <span class="sp"></span>
       <button class="btn" id="newEv" type="button">Cadastrar evento</button>
+      <button class="btn ghost" id="impOpen" type="button">Importar planilha</button>
       <button class="btn ghost" id="logout" type="button" hidden>Sair</button>
     </div>
     <div id="modMsg" role="alert"></div>
@@ -151,6 +152,15 @@
 <dialog id="dlg" aria-labelledby="dlgT">
   <h2 id="dlgT">Cadastrar evento</h2>
   <form class="f" id="fEv"></form>
+</dialog>
+
+<dialog id="dlgImp" aria-labelledby="impT">
+  <h2 id="impT">Importar planilha</h2>
+  <p class="small">Use um arquivo CSV: no Excel, <b>Salvar como &gt; CSV</b>; no Google Planilhas, <b>Arquivo &gt; Fazer download &gt; CSV</b>. As colunas <b>titulo</b> e <b>data</b> são obrigatórias; as outras são opcionais. <a id="impModel" download="modelo-agenda-ssa.csv" href="#">Baixar planilha modelo</a></p>
+  <label class="file" for="impFile"><span>Arquivo da planilha</span><input class="inp" type="file" id="impFile" accept=".csv,text/csv"></label>
+  <div id="impSum" role="status"></div>
+  <div id="impList"></div>
+  <div class="foot"><div id="impMsg" role="alert"></div><div class="row"><button class="btn" type="button" id="impGo" disabled>Importar</button><button class="btn ghost" type="button" id="impClose">Fechar</button></div></div>
 </dialog>
 
 <footer>
