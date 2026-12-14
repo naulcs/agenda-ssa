@@ -27,6 +27,13 @@ Edite `config.js` e cole a URL e a chave. Essa chave é pública por natureza; q
 
 Se preferir manter o repositório privado, dá para usar a Vercel: entre em https://vercel.com com a conta do GitHub, **Add New > Project**, escolha `agenda-ssa` e clique **Deploy**.
 
+### 4. Aviso por e-mail de sugestão nova (opcional)
+1. Crie uma conta grátis em https://resend.com com o **mesmo e-mail** que está na tabela `admins`.
+2. No Resend, **API Keys > Create API Key** (permissão *Sending access*). Copie a chave, que começa com `re_`.
+3. No Supabase, **SQL Editor > New query**, rode `select vault.create_secret('re_SUA_CHAVE', 'resend_api_key');`. A chave fica no cofre do banco, nunca no GitHub.
+4. Numa consulta nova, cole o conteúdo de `supabase/aviso_email.sql` e clique **Run**.
+5. Envie uma sugestão pelo site. O e-mail chega em até um minuto (olhe também o spam). Se não chegar, rode `select status_code, content from net._http_response order by created desc limit 3;` para ver a resposta do Resend.
+
 ## Arquivos
 - `index.html`, `ui.js`: o site (estrutura e telas).
 - `styles.css`: o visual. As regras dele estão em `DESIGN.md`.
