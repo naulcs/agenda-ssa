@@ -22,7 +22,7 @@ Edite `config.js` e cole a URL e a chave. Essa chave é pública por natureza; q
 ### 3. Hospedagem (GitHub Pages)
 1. No repositório, abra **Settings > General**, desça até **Danger Zone > Change visibility** e deixe **Public** (o Pages grátis só publica repositório público).
 2. Abra **Settings > Pages**. Em **Build and deployment**, escolha **Deploy from a branch**, a branch **main**, a pasta **/ (root)**, e clique **Save**.
-3. Em um ou dois minutos, o site fica em https://naulcs.github.io/agenda-ssa/. Cada envio para o `main` publica de novo sozinho.
+3. Em um ou dois minutos, o site fica em https://naulcs.github.io/agenda-ssa/ (o endereço principal hoje é https://agenda-ssa.vercel.app). Cada envio para o `main` publica de novo sozinho.
 4. A imagem de compartilhar (`og:image` no `index.html`) já aponta para esse endereço. Se o site mudar de endereço, troque lá também.
 
 Se preferir manter o repositório privado, dá para usar a Vercel: entre em https://vercel.com com a conta do GitHub, **Add New > Project**, escolha `agenda-ssa` e clique **Deploy**.

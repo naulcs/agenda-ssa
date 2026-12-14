@@ -49,7 +49,7 @@ begin
     || coalesce(' às ' || interno.html(nullif(new.hora, '')), '')
     || '<br>' || interno.html(concat_ws(', ', nullif(new.local, ''), nullif(new.bairro, ''))) || '</p>'
     || coalesce('<p>Contato: ' || interno.html(nullif(new.contato, '')) || '</p>', '')
-    || '<p><a href="https://naulcs.github.io/agenda-ssa/#admin">Abrir a moderação</a></p>';
+    || '<p><a href="https://agenda-ssa.vercel.app/#admin">Abrir a moderação</a></p>';
 
   perform net.http_post(
     url := 'https://api.resend.com/emails',
