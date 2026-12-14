@@ -19,11 +19,13 @@ Guia de festas e eventos em Salvador. Site estático (HTML, CSS e JavaScript) co
 ### 2. Conectar o site
 Edite `config.js` e cole a URL e a chave. Essa chave é pública por natureza; quem protege os dados são as regras do `schema.sql`.
 
-### 3. Hospedagem (Vercel)
-1. Entre em https://vercel.com com sua conta do GitHub.
-2. **Add New > Project**, escolha o repositório `agenda-ssa` e clique **Deploy** (não precisa mudar nada).
-3. O site fica em `agenda-ssa.vercel.app` (ou parecido). A cada alteração no GitHub, a Vercel publica de novo sozinha.
-4. Com o endereço final, troque `og.png` em `index.html` (na linha `og:image`) pelo endereço completo, por exemplo `https://agenda-ssa.vercel.app/og.png`. Sem isso, o WhatsApp pode não mostrar a imagem.
+### 3. Hospedagem (GitHub Pages)
+1. No repositório, abra **Settings > General**, desça até **Danger Zone > Change visibility** e deixe **Public** (o Pages grátis só publica repositório público).
+2. Abra **Settings > Pages**. Em **Build and deployment**, escolha **Deploy from a branch**, a branch **main**, a pasta **/ (root)**, e clique **Save**.
+3. Em um ou dois minutos, o site fica em https://naulcs.github.io/agenda-ssa/. Cada envio para o `main` publica de novo sozinho.
+4. A imagem de compartilhar (`og:image` no `index.html`) já aponta para esse endereço. Se o site mudar de endereço, troque lá também.
+
+Se preferir manter o repositório privado, dá para usar a Vercel: entre em https://vercel.com com a conta do GitHub, **Add New > Project**, escolha `agenda-ssa` e clique **Deploy**.
 
 ## Arquivos
 - `index.html`, `ui.js`: o site (estrutura e telas).
